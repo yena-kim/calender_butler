@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>캘집사 아이콘 변환기</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2563EB;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .preview-section {
+            margin: 20px 0;
+            text-align: center;
+        }
+        .icon-preview {
+            display: inline-block;
+            margin: 10px;
+            text-align: center;
+        }
+        .icon-preview img {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+        }
+        .download-section {
+            margin: 30px 0;
+            text-align: center;
+        }
+        button {
+            background: #2563EB;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        .instructions {
+            background: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .success {
+            background: #dcfce7;
+            border: 1px solid #16a34a;
+            color: #166534;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 캘집사 아이콘 변환기</h1>
+        
+        <div class="instructions">
+            <h3>📋 사용 방법</h3>
+            <ol>
+                <li><strong>"아이콘 생성"</strong> 버튼을 클릭하여 PNG 파일들을 생성합니다</li>
+                <li>각 크기별로 <strong>"다운로드"</strong> 버튼을 클릭하여 파일을 저장합니다</li>
+                <li>다운로드한 파일들을 <code>public/icons/</code> 폴더에 저장합니다</li>
+                <li>파일명을 다음과 같이 변경합니다:
+                    <ul>
+                        <li><code>icon-16.png</code> → <code>16.png</code></li>
+                        <li><code>icon-48.png</code> → <code>48.png</code></li>
+                        <li><code>icon-128.png</code> → <code>128.png</code></li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+
+        <div class="download-section">
+            <button onclick="generateIcons()">🎨 아이콘 생성</button>
+            <div id="status"></div>
+        </div>
+
+        <div class="preview-section" id="preview">
+            <!-- 생성된 아이콘들이 여기 표시됩니다 -->
+        </div>
+    </div>
+
+    <script>
+        const SVG_CONTENT = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Background circle -->
+  <circle cx="64" cy="64" r="56" fill="#2563EB" stroke="#1e40af" stroke-width="2"/>
+  
+  <!-- Calendar base -->
+  <rect x="32" y="40" width="64" height="48" rx="4" fill="white"/>
+  
+  <!-- Calendar header -->
+  <rect x="32" y="40" width="64" height="12" rx="4" fill="#f3f4f6"/>
+  
+  <!-- Calendar binding rings -->
+  <circle cx="44" cy="34" r="3" fill="#6b7280"/>
+  <circle cx="84" cy="34" r="3" fill="#6b7280"/>
+  
+  <!-- Calendar grid lines -->
+  <line x1="40" y1="58" x2="88" y2="58" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="40" y1="66" x2="88" y2="66" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="40" y1="74" x2="88" y2="74" stroke="#e5e7eb" stroke-width="1"/>
+  
+  <line x1="48" y1="52" x2="48" y2="82" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="56" y1="52" x2="56" y2="82" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="64" y1="52" x2="64" y2="82" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="72" y1="52" x2="72" y2="82" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="80" y1="52" x2="80" y2="82" stroke="#e5e7eb" stroke-width="1"/>
+  
+  <!-- Highlighted date -->
+  <circle cx="60" cy="70" r="4" fill="#2563EB"/>
+  
+  <!-- Gmail envelope indicator -->
+  <rect x="75" y="75" width="16" height="12" rx="2" fill="#ea4335"/>
+  <path d="M75 75 L83 81 L91 75" stroke="white" stroke-width="1.5" fill="none"/>
+  
+  <!-- Connection arrow -->
+  <path d="M71 76 L74 76" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+  <path d="M72 75 L74 76 L72 77" stroke="#10b981" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>`;
+
+        const SIZES = [16, 48, 128];
+
+        function setStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function svgToPng(size) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    canvas.width = size;
+                    canvas.height = size;
+                    
+                    // 투명 배경
+                    ctx.clearRect(0, 0, size, size);
+                    
+                    // SVG 그리기
+                    ctx.drawImage(img, 0, 0, size, size);
+                    
+                    canvas.toBlob(resolve, 'image/png');
+                };
+                
+                const svgBlob = new Blob([SVG_CONTENT], { type: 'image/svg+xml' });
+                img.src = URL.createObjectURL(svgBlob);
+            });
+        }
+
+        async function generateIcons() {
+            setStatus('🎨 아이콘 생성 중...', 'info');
+            
+            const preview = document.getElementById('preview');
+            preview.innerHTML = '';
+            
+            try {
+                for (const size of SIZES) {
+                    const blob = await svgToPng(size);
+                    const url = URL.createObjectURL(blob);
+                    
+                    const iconDiv = document.createElement('div');
+                    iconDiv.className = 'icon-preview';
+                    iconDiv.innerHTML = `
+                        <div>
+                            <img src="${url}" alt="${size}x${size}" width="${size}" height="${size}">
+                            <div style="margin-top: 10px;">
+                                <strong>${size}×${size}px</strong><br>
+                                <button onclick="downloadIcon('${url}', 'icon-${size}.png')">
+                                    📥 다운로드
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    preview.appendChild(iconDiv);
+                }
+                
+                setStatus('✅ 모든 아이콘이 성공적으로 생성되었습니다!', 'success');
+                
+            } catch (error) {
+                setStatus('❌ 아이콘 생성 중 오류가 발생했습니다: ' + error.message, 'error');
+            }
+        }
+
+        function downloadIcon(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+        }
+    </script>
+</body>
+</html> 

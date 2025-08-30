@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cal Butler Test</title>
+    <style>
+        body {
+            width: 300px;
+            height: 200px;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            background: #4285f4;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #3367d6;
+        }
+        #status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <h3>Cal Butler 테스트</h3>
+    <button onclick="testBasic()">기본 테스트</button>
+    <button onclick="testChrome()">Chrome API 테스트</button>
+    <button onclick="testServiceWorker()">Service Worker 테스트</button>
+    
+    <div id="status">준비됨</div>
+
+    <script>
+        console.log('🚀 Test popup loaded!');
+        
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+            console.log('📊 Status:', message);
+        }
+        
+        function testBasic() {
+            console.log('🧪 Basic test started');
+            updateStatus('기본 테스트 성공!');
+        }
+        
+        function testChrome() {
+            console.log('🧪 Chrome API test started');
+            if (typeof chrome !== 'undefined') {
+                updateStatus('Chrome API 접근 가능');
+                console.log('✅ Chrome API available');
+            } else {
+                updateStatus('Chrome API 접근 불가');
+                console.log('❌ Chrome API not available');
+            }
+        }
+        
+        async function testServiceWorker() {
+            console.log('🧪 Service Worker test started');
+            try {
+                const response = await chrome.runtime.sendMessage({
+                    type: 'GET_SETTINGS'
+                });
+                updateStatus('Service Worker 통신 성공');
+                console.log('✅ Service Worker response:', response);
+            } catch (error) {
+                updateStatus('Service Worker 통신 실패');
+                console.log('❌ Service Worker error:', error);
+            }
+        }
+        
+        // 페이지 로드 시 자동 테스트
+        window.addEventListener('load', function() {
+            console.log('📋 Page loaded, running auto tests...');
+            updateStatus('JavaScript 실행 성공!');
+        });
+    </script>
+</body>
+</html> 

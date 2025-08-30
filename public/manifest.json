@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "캘집사",
+  "version": "1.0.0",
+  "description": "Gmail에서 일정을 자동으로 감지하고 Google Calendar로 생성하는 확장 프로그램",
+  "action": {
+    "default_title": "Cal Butler",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png", 
+    "128": "icons/128.png"
+  },
+  "permissions": [
+    "storage",
+    "scripting", 
+    "identity",
+    "tabs",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://mail.google.com/*",
+    "https://www.googleapis.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://mail.google.com/*"],
+      "js": ["content-script.js"],
+      "run_at": "document_idle",
+      "world": "ISOLATED"
+    }
+  ],
+  "background": {
+    "service_worker": "service-worker.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' https://www.googleapis.com https://accounts.google.com; frame-ancestors 'none';"
+  },
+  "oauth2": {
+    "client_id": "336671615552-v2qjgjtjpk5qklunhrhe480smrb4ppl4.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar",
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile"
+    ]
+  }
+} 
